@@ -1,5 +1,5 @@
 [Unit]
-Description=vps-health: disk/swap/container check with WhatsApp alert
+Description=vps-health: resource and persistence check with alert
 After=docker.service network-online.target
 Wants=network-online.target
 
@@ -10,8 +10,19 @@ Nice=10
 MemoryMax=64M
 CPUQuota=20%
 TimeoutStartSec=120
+UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes
+RuntimeDirectory=vps-health
 ProtectSystem=strict
 ReadWritePaths=/var/lib/vps-health
-ProtectHome=yes
+# read-only, not yes: authorized_keys and user units must stay visible
+ProtectHome=read-only
+# Root keeps only the right to read other users' files
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=yes
+LockPersonality=yes
