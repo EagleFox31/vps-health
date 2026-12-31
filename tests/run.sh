@@ -81,7 +81,8 @@ echo "== changement de persistance"
 clear_log
 echo 'ssh-ed25519 AAAASECRETKEYMATERIAL2 intruder' >>/home/alice/.ssh/authorized_keys
 useradd -m -s /bin/sh mallory
-echo 'mallory ALL=(ALL) NOPASSWD: ALL # SECRETCONTENT' >/etc/sudoers.d/90-mallory 2>/dev/null || { mkdir -p /etc/sudoers.d; echo 'mallory SECRETCONTENT' >/etc/sudoers.d/90-mallory; }
+mkdir -p /etc/sudoers.d
+echo 'mallory ALL=(ALL) NOPASSWD: ALL # SECRETCONTENT' >/etc/sudoers.d/90-mallory
 mkdir -p /etc/cron.d /var/spool/cron/crontabs /etc/systemd/system /home/alice/.config/systemd/user /usr/lib/systemd/system
 echo '* * * * * root /tmp/SECRETCONTENT' >/etc/cron.d/x
 echo '* * * * * /tmp/SECRETCONTENT' >/var/spool/cron/crontabs/alice
@@ -122,6 +123,10 @@ sed -i '/4444/d' $W/ports
 run; ok "retour annoncé une fois" eq "$(sent)" 1
 ok "code de retour" eq "$(lastq '.body|fromjson|.code')" host_recovered
 clear_log; run; ok "rien après le retour" eq "$(sent)" 0
+rmdir /home/alice/.config/systemd/user; ln -s / /home/alice/.config/systemd/user
+run; ok "racine remplacée par un lien : signalée" has "systemd : /home/alice/.config/systemd/user" "$(all_text)"
+ok "lien jamais parcouru" no grep -q '/home/alice/.config/systemd/user/' /var/lib/vps-health/state.persist
+rm /home/alice/.config/systemd/user; run
 
 echo "== envoi en échec"
 clear_log; mode 503

@@ -174,9 +174,12 @@ fp() { # $1 = catégorie, $2 = chemin ; lien et contenu (1 Mio au plus, fichiers
 tree() { # $1 = catégorie, puis les fichiers ou répertoires
   local category=$1 root p; shift
   for root; do
+    # Une racine remplacée par un lien est signalée, jamais parcourue : un compte sans droits
+    # ne doit pas pouvoir envoyer le contrôle sur tout le disque.
+    if [ -L "$root" ]; then fp "$category" "$root"; continue; fi
     [ -e "$root" ] || continue
     while IFS= read -r -d '' p; do fp "$category" "$p"; done \
-      < <(find -H "$root" -maxdepth 4 \( -type f -o -type l \) -print0 2>/dev/null)
+      < <(find "$root" -maxdepth 4 \( -type f -o -type l \) -print0 2>/dev/null | head -z -n 2000)
   done
 }
 

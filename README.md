@@ -143,7 +143,7 @@ et une seule capacité (`CAP_DAC_READ_SEARCH`, lecture des fichiers des autres c
 ## Limites
 
 C'est un filet d'alerte, pas une preuve : il compare des états toutes les 15 minutes. Un changement
-annulé entre deux passages n'est pas vu, les fichiers de démarrage des shells ne sont pas suivis, et un
+annulé entre deux passages n'est pas vu ; les fichiers de démarrage des shells, PAM et udev ne sont pas suivis ; et un
 attaquant devenu root peut le désactiver ou réécrire sa référence. Pour une trace horodatée, utiliser
 auditd avec export hors du serveur.
 
