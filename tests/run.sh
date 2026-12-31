@@ -2,7 +2,7 @@
 # Tests de check.sh et install.sh sur les vrais chemins : uniquement dans un conteneur jetable.
 # Lancer par tests/docker.sh. Les envois vont à un faux serveur HTTP local.
 set -uo pipefail
-[ -f /.dockerenv ] && [ "${VPS_HEALTH_DISPOSABLE:-}" = 1 ] || { echo "conteneur jetable requis (tests/docker.sh)" >&2; exit 2; }
+if [ ! -f /.dockerenv ] || [ "${VPS_HEALTH_DISPOSABLE:-}" != 1 ]; then echo "conteneur jetable requis (tests/docker.sh)" >&2; exit 2; fi
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 OLD=${OLD_DIR:?OLD_DIR requis : la version installée précédente}
 W=/tmp/vh; mkdir -p $W/bin $W/http

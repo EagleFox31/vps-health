@@ -12,17 +12,19 @@ CONFIG="${VPS_HEALTH_CONFIG:-/etc/vps-health.env}"
 MODE=run; DRY=0; SIM=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --test) MODE=test ;;
+    --test) MODE='test' ;;
     --accept) MODE=accept ;;
-    --diff) MODE=diff; DRY=1 ;;
+    --diff) MODE='diff'; DRY=1 ;;
     --dry-run) DRY=1 ;;
     --simulate) SIM="${2:-none}"; shift ;;
     *) echo "argument inconnu : $1" >&2; exit 2 ;;
   esac; shift
 done
 [ -r "$CONFIG" ] || { echo "config absente ou illisible : $CONFIG" >&2; exit 2; }
-# shellcheck disable=SC1090
-set -a; . "$CONFIG"; set +a
+set -a
+# shellcheck source=/dev/null
+. "$CONFIG"
+set +a
 : "${CHANNEL:=waha}" "${WAHA_URL:=http://127.0.0.1:3000}" "${WAHA_SESSION:=default}"
 : "${NOTIFY_URL:=}" "${NOTIFY_TOKEN_FILE:=/etc/vps-health.token}" "${SEND_MAX_PER_RUN:=10}"
 : "${DISK_PCT_MAX:=85}" "${SWAP_MB_MAX:=1536}" "${CPU_PCT_MAX:=80}" "${CPU_PASSES:=3}" "${CPU_MIN_INTERVAL_S:=600}"

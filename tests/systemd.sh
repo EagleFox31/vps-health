@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Essai réel sous systemd (durcissement compris) : uniquement sur un runner GitHub hébergé, jetable.
 set -euo pipefail
-[ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] || { echo "runner hébergé requis" >&2; exit 2; }
+if [ "${GITHUB_ACTIONS:-}" != true ] || [ "${RUNNER_ENVIRONMENT:-}" != github-hosted ]; then echo "runner hébergé requis" >&2; exit 2; fi
 SRC=$(cd "$(dirname "$0")/.." && pwd); W=$(mktemp -d)
 python3 "$SRC/tests/fake_server.py" "$W" 18080 & SERVER=$!
 trap 'kill $SERVER' EXIT
